@@ -83,7 +83,7 @@ button,input,select,textarea{font-family:inherit}
 .prr{position:fixed;z-index:130;pointer-events:none;color:#b34a7c;font-weight:650;letter-spacing:.5px;animation:stig 1.15s ease-out forwards;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 @keyframes stig{from{transform:translate(0,0) rotate(var(--v));opacity:1}to{transform:translate(var(--dx),-90px) rotate(var(--v));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .prr{animation:none;opacity:0} }
-#start .spor{height:90px;margin:0 -20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='90' viewBox='0 0 150 90' fill='rgba(61,111,163,0.22)'%3E%3Cg transform='translate(10 8) rotate(-14) scale(1.5)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(84 40) rotate(14) scale(1.5)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(44 54) rotate(-10) scale(1.2)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
+#start .spor{height:40px;margin:0 -20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='90' viewBox='0 0 150 90' fill='rgba(61,111,163,0.22)'%3E%3Cg transform='translate(10 8) rotate(-14) scale(1.5)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(84 40) rotate(14) scale(1.5)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(44 54) rotate(-10) scale(1.2)'%3E%3Cellipse cx='12' cy='14' rx='6.2' ry='5'/%3E%3Ccircle cx='4' cy='7' r='2.5'/%3E%3Ccircle cx='9' cy='3.2' r='2.7'/%3E%3Ccircle cx='15' cy='3.2' r='2.7'/%3E%3Ccircle cx='20' cy='7' r='2.5'/%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
 #start .tittelrad{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:0}
 #start .boble{position:relative;flex:1;background:rgba(255,255,255,.92);border-radius:31px;padding:13px 20px;font-size:23px;font-weight:700;color:var(--ink);line-height:1.18;box-shadow:0 6px 18px rgba(31,43,58,.08);transition:opacity .16s ease,transform .16s ease}
 #start .boble.bytt{opacity:0;transform:translateY(4px)}
@@ -336,6 +336,9 @@ button,input,select,textarea{font-family:inherit}
 #start .husk-rad .tom{color:var(--muted)}
 #start .husk-rad .naar{color:var(--muted)}
 #start .husk-rad .pil{font-size:18px;color:var(--privat)}
+/* Handlelista på startsiden (4.4) */
+#start .handle-rad .h{color:var(--gavekort)}
+#start .handle-rad .varer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .husk-topp{position:relative;overflow:hidden}
 .husk-topp .husk-krans{position:absolute;right:8px;bottom:-6px;width:150px;height:40px;opacity:.95;pointer-events:none}
 .husk-el{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
@@ -833,6 +836,7 @@ button,input,select,textarea{font-family:inherit}
       <div><div class="h" id="hilsenTekst">Hei</div><div class="s" id="hilsenSetning"></div></div>
     </div>
     <button class="husk-rad" id="huskRad"><svg viewBox="0 0 70 72" aria-hidden="true"><ellipse cx="35" cy="68" rx="22" ry="3.5" fill="#2f8f7a" opacity=".25"/><path d="M35 66 Q30 50 21 34" stroke="#2f8f7a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M35 66 Q36 46 38 24" stroke="#2f8f7a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M35 66 Q42 52 52 36" stroke="#2f8f7a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="27" cy="54" rx="6.5" ry="3" transform="rotate(-38 27 54)" fill="#7fc4b4"/><ellipse cx="44" cy="53" rx="6.5" ry="3" transform="rotate(34 44 53)" fill="#7fc4b4"/><ellipse cx="33" cy="44" rx="5" ry="2.5" transform="rotate(-24 33 44)" fill="#2f8f7a"/><ellipse cx="21" cy="24.4" rx="3.8" ry="5.6" transform="rotate(10 21 30)" fill="#f4bdd4"/><ellipse cx="21" cy="24.4" rx="3.8" ry="5.6" transform="rotate(82 21 30)" fill="#f4bdd4"/><ellipse cx="21" cy="24.4" rx="3.8" ry="5.6" transform="rotate(154 21 30)" fill="#f4bdd4"/><ellipse cx="21" cy="24.4" rx="3.8" ry="5.6" transform="rotate(226 21 30)" fill="#f4bdd4"/><ellipse cx="21" cy="24.4" rx="3.8" ry="5.6" transform="rotate(298 21 30)" fill="#f4bdd4"/><circle cx="21" cy="30" r="3.1" fill="#e0a83a"/><ellipse cx="52" cy="28.0" rx="3.4" ry="5.0" transform="rotate(20 52 33)" fill="#e0a83a"/><ellipse cx="52" cy="28.0" rx="3.4" ry="5.0" transform="rotate(92 52 33)" fill="#e0a83a"/><ellipse cx="52" cy="28.0" rx="3.4" ry="5.0" transform="rotate(164 52 33)" fill="#e0a83a"/><ellipse cx="52" cy="28.0" rx="3.4" ry="5.0" transform="rotate(236 52 33)" fill="#e0a83a"/><ellipse cx="52" cy="28.0" rx="3.4" ry="5.0" transform="rotate(308 52 33)" fill="#e0a83a"/><circle cx="52" cy="33" r="2.7" fill="#b34a7c"/><ellipse cx="38" cy="13.8" rx="4.2" ry="6.2" transform="rotate(0 38 20)" fill="#b34a7c"/><ellipse cx="38" cy="13.8" rx="4.2" ry="6.2" transform="rotate(72 38 20)" fill="#b34a7c"/><ellipse cx="38" cy="13.8" rx="4.2" ry="6.2" transform="rotate(144 38 20)" fill="#b34a7c"/><ellipse cx="38" cy="13.8" rx="4.2" ry="6.2" transform="rotate(216 38 20)" fill="#b34a7c"/><ellipse cx="38" cy="13.8" rx="4.2" ry="6.2" transform="rotate(288 38 20)" fill="#b34a7c"/><circle cx="38" cy="20" r="3.4" fill="#fff3f8"/></svg><div class="t"><div class="h"><span class="blomst">✿</span> Ikke glem <span class="blomst">✿</span></div><div id="huskLinjer"></div></div><span class="pil">›</span></button>
+    <button class="husk-rad handle-rad" id="handleRad"><svg viewBox="0 0 70 72" aria-hidden="true"><ellipse cx="35" cy="68" rx="22" ry="3.5" fill="#2f8f7a" opacity=".25"/><path d="M25 34 L21 12" stroke="#7fc4b4" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M21 13 Q13 9 9 3 M21 13 Q23 5 29 1" stroke="#2f8f7a" stroke-width="4.5" stroke-linecap="round" fill="none"/><ellipse cx="45" cy="21" rx="6" ry="16" transform="rotate(18 45 21)" fill="#e0a83a"/><path d="M41 12 l6 2 M40 19 l6 2 M39 26 l6 2" stroke="#c98f2a" stroke-width="2" stroke-linecap="round"/><path d="M13 31 h44 l-3 36 h-38 z" fill="#ffffff" stroke="#3d6fa3" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 31 h44 v7 h-44 z" fill="#3d6fa3"/><path d="M35 58 l-6 -6 a3.6 3.6 0 0 1 6 -4 a3.6 3.6 0 0 1 6 4 z" fill="#b34a7c"/></svg><div class="t"><div class="h">🛒 Handleliste</div><div id="handleAntall"></div><div id="handleVarer" class="varer"></div></div><span class="pil">›</span></button>
     <div class="spor" aria-hidden="true"></div>
     <div class="tittelrad">
       <div class="boble" id="tittelBoble"><span id="tittelTekst">Private kvitteringer, mjau mjau</span><i class="t1"></i><i class="t2"></i><i class="t3"></i></div>
@@ -1442,7 +1446,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="fot">
       <button id="knBackup" class="skjult" title="Lagre komplett backup (JSON)">&#128190;</button>
       <button id="knFil" class="skjult" title="Fil">&#128196; Fil</button>
-      <span class="versjon" id="startVersjon">Versjon 4.3</span>
+      <span class="versjon" id="startVersjon">Versjon 4.4</span>
     </div>
     <div id="startBesk"></div>
     <button class="panelknapp andre" id="knInnstSkjul" style="margin-top:16px">✋ Skjul innstillinger</button>
@@ -1581,11 +1585,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 </script>
 <script>
 "use strict";
-/* ===================== Kvitteringer, mjau mjau, versjon 4.3 ===================== */
+/* ===================== Kvitteringer, mjau mjau, versjon 4.4 ===================== */
 /* 4.0 (18.10.2026, punkt 288–303): lageret er flyttet fra fila i GitHub til Supabase. Innlogging med fornavn og passord,
    én rad per ting i databasen, bildene i et eget lager, endringer fra den andre telefonen kommer inn av seg selv,
    kvitteringslesing og varsler går gjennom tjenester hos Supabase. Ingen nøkler ligger på telefonene lenger. */
-const APP_VERSJON = "4.3";
+const APP_VERSJON = "4.4";
 const SUPA = { url: window.__supaUrl || "https://fratzganbtqsgtnbrjba.supabase.co", nokkel: window.__supaNokkel || "sb_publishable_kCARMplPBy2o_5w6P_lekA_N35-IH-m", bilder: "bilder", epost: "@mjaumjau.app" };
 const DATA_TYPE = "stine-app-data";
 const NETT_PAUSE = 15000, SJEKK_INTERVALL = 60000, SIDE = 1000;
@@ -2918,6 +2922,20 @@ function huskGjort(key){
 }
 function visIkkeGlem(){ $("start").classList.add("skjult"); $("husk").classList.remove("skjult"); tegnIkkeGlem(); window.scrollTo(0,0); }
 $("huskRad").addEventListener("click",visIkkeGlem); $("knHuskHjem").addEventListener("click",()=>{ $("husk").classList.add("skjult"); visStart(); });
+/* ===================== HANDLELISTA PÅ STARTSIDEN (4.4, 317.1): det som ikke er haket av, felles og mine ===================== */
+function handleStart(){
+  const rekke=(a,b)=>String(a.opprettet).localeCompare(String(b.opprettet));
+  const alle=hjemListe("vare").filter(v=>!v.haket);
+  const felles=alle.filter(v=>v.liste==="felles").sort(rekke), mine=alle.filter(v=>v.liste===eierNaa()).sort(rekke);
+  const deler=[]; if(felles.length) deler.push(felles.length+" felles"); if(mine.length) deler.push(mine.length+(mine.length===1?" min":" mine"));
+  return {antall:deler.join(" · "),varer:[...felles,...mine].map(v=>v.tekst)};
+}
+function tegnHandleStart(){
+  const h=handleStart();
+  $("handleAntall").innerHTML=h.varer.length?esc(h.antall):`<div class="tom">Ingenting å handle</div>`;
+  $("handleVarer").textContent=h.varer.join(", "); $("handleVarer").classList.toggle("skjult",!h.varer.length);
+}
+$("handleRad").addEventListener("click",()=>{ hjemFane="lister"; listeValg="felles"; visHjem(); });
 /* ===================== ØNSKER ===================== */
 let onskeValg="mine", onskeAnl="";
 function denAndre(){ return eierNaa()==="Olav"?"Stine":"Olav"; }
@@ -3195,7 +3213,7 @@ function oppsummer(){
   $("oppsumSaker").textContent=(aapne?`${aapne} ${aapne===1?"åpen sak":"åpne saker"}`:"Ingen åpne saker")+(tilb?` · kr ${kr(tilb)} tilbake i ${mndNavn(mndNokkel())}`:"");
   const prl=prosjektListe(), igang=prl.filter(p=>p.status==="igang").length, ns=nesteStegTekst();
   $("oppsumProsjekter").textContent=prl.length?`${igang} i gang${ns?" · neste: "+ns.n.tekst:""}`:"Ingen prosjekter ennå";
-  tegnIkkeGlemStart();
+  tegnIkkeGlemStart(); tegnHandleStart();
   const plI=planFor(idagIso()), mt=planTekst(plI);
   const pln=[0,1,2,3,4].map(i=>planTekst(planFor(leggTilDager(idagIso(),i)))).filter(Boolean); $("oppsumHjem").textContent=pln.length?`${pln.length} av 5 middager planlagt${mt?" · i dag: "+mt:""}`:"Ingen middag planlagt";
   tegnPoengStripe(); tegnSkaal(); visPynt();
