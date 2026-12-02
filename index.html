@@ -212,6 +212,7 @@ button,input,select,textarea{font-family:inherit}
 .merkelapp.utgatt{background:var(--linje-lys);color:#8a9295;text-decoration:line-through}
 .merkelapp.flere{background:var(--akt-tint);color:var(--akt-ink)}
 .merkelapp.type{background:var(--gavekort-tint);color:var(--gavekort-ink)}
+.merkelapp.felles{background:var(--puser-tint);color:var(--puser-ink)}
 .merkelapp.brukt{background:var(--linje-lys);color:#8a9295}
 .bilag.brukt{opacity:.6}
 .bruktelenke{display:block;width:100%;background:transparent;border:none;color:var(--muted);font-size:13px;padding:22px 0 0;cursor:pointer;text-decoration:underline}
@@ -995,6 +996,8 @@ button,input,select,textarea{font-family:inherit}
       <textarea id="inKomm" placeholder="Byttet størrelse, ligger i skuffen …"></textarea>
     </div>
 
+    <label class="husk"><input type="checkbox" id="inFelles"> 👫 Felles kvittering</label>
+
     <div class="felt">
       <label>Filnavn på PDF-en</label>
       <div class="hint tall" id="filnavnVis" style="font-size:12.5px">Fyll ut dato, butikk og beskrivelse.</div>
@@ -1046,6 +1049,7 @@ button,input,select,textarea{font-family:inherit}
       <label for="inGKomm">Kommentar <span class="valg">– valgfritt</span></label>
       <textarea id="inGKomm"></textarea>
     </div>
+    <label class="husk"><input type="checkbox" id="inGFelles"> 👫 Felles kort</label>
     </div>
   </div>
 
@@ -1438,7 +1442,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="fot">
       <button id="knBackup" class="skjult" title="Lagre komplett backup (JSON)">&#128190;</button>
       <button id="knFil" class="skjult" title="Fil">&#128196; Fil</button>
-      <span class="versjon" id="startVersjon">Versjon 4.2</span>
+      <span class="versjon" id="startVersjon">Versjon 4.3</span>
     </div>
     <div id="startBesk"></div>
     <button class="panelknapp andre" id="knInnstSkjul" style="margin-top:16px">✋ Skjul innstillinger</button>
@@ -1577,11 +1581,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 </script>
 <script>
 "use strict";
-/* ===================== Kvitteringer, mjau mjau, versjon 4.2 ===================== */
+/* ===================== Kvitteringer, mjau mjau, versjon 4.3 ===================== */
 /* 4.0 (18.10.2026, punkt 288–303): lageret er flyttet fra fila i GitHub til Supabase. Innlogging med fornavn og passord,
    én rad per ting i databasen, bildene i et eget lager, endringer fra den andre telefonen kommer inn av seg selv,
    kvitteringslesing og varsler går gjennom tjenester hos Supabase. Ingen nøkler ligger på telefonene lenger. */
-const APP_VERSJON = "4.2";
+const APP_VERSJON = "4.3";
 const SUPA = { url: window.__supaUrl || "https://fratzganbtqsgtnbrjba.supabase.co", nokkel: window.__supaNokkel || "sb_publishable_kCARMplPBy2o_5w6P_lekA_N35-IH-m", bilder: "bilder", epost: "@mjaumjau.app" };
 const DATA_TYPE = "stine-app-data";
 const NETT_PAUSE = 15000, SJEKK_INTERVALL = 60000, SIDE = 1000;
@@ -1685,6 +1689,8 @@ function normaliser(o){ if (!o || o.type !== DATA_TYPE) return null; GRENER.forE
   o.flink = normaliserFlink(o.flink); o.flinkOlav = normaliserFlink(o.flinkOlav);
   return o; }
 function eierAv(b){ return (b && b.eier) || "Stine"; }
+/* Felles (4.3): kvitteringen eller kortet hører til begge og vises hos begge */
+function erFelles(b){ return !!b && b.eier === "Felles"; }
 function bumpGren(g){ grenVersjon[g] = (grenVersjon[g] || 0) + 1; }
 function merkGren(g){ endredeGrener.set(g, true); bumpGren(g); }
 function merkSti(g, sti){
@@ -2375,7 +2381,9 @@ function erGavekort(){ return KAT==="gavekort"; }
 function gavekortFrist(g){ if(g.utlop) return {dato:g.utlop,beregnet:false}; if(g.utstedt) return {dato:leggTilAar(g.utstedt,3),beregnet:true}; return {dato:"",beregnet:false}; }
 function gavekortRest(g){ return g.rest===null||g.rest===undefined?Number(g.palydende||0):Number(g.rest||0); }
 function bilagListeAlle(k){ return Object.values((COMBINED&&COMBINED[k]&&COMBINED[k].bilag)||{}); }
-function bilagListe(k){ const alle=bilagListeAlle(k); return PERSONLIGE.includes(k)?alle.filter(b=>eierAv(b)===(visning||innlogget||"Stine")):alle; }
+function bilagListe(k){ const alle=bilagListeAlle(k); return PERSONLIGE.includes(k)?alle.filter(b=>erFelles(b)||eierAv(b)===(visning||innlogget||"Stine")):alle; }
+/* Eieren etter avkryssingen (4.3): felles, ellers den som har kvitteringen fra før, ellers visningen */
+function eierEtterValg(felles, rec){ if(felles) return "Felles"; return rec&&rec.eier&&rec.eier!=="Felles"?rec.eier:eierNaa(); }
 function eierNaa(){ return visning||innlogget||"Stine"; }
 function finnBilag(k,id){ return COMBINED&&COMBINED[k]&&COMBINED[k].bilag[id]||null; }
 
@@ -3274,7 +3282,7 @@ function oppdaterFilnavn(){
 }
 function nullstillSkjema(){
   redigerId=null; skjemaBilder.forEach(b=>{ if(b.url&&b.bytes) URL.revokeObjectURL(b.url); }); skjemaBilder=[];
-  $("inDato").value=idagIso(); $("inBelop").value=""; $("inButikk").value=""; $("inBesk").value=""; $("inRetur").value=""; $("inKomm").value="";
+  $("inDato").value=idagIso(); $("inBelop").value=""; $("inButikk").value=""; $("inBesk").value=""; $("inRetur").value=""; $("inKomm").value=""; $("inFelles").checked=false; $("inGFelles").checked=false;
   settReklamasjon("2");
   $("inGButikk").value=""; $("inGPalydende").value=""; $("inGRest").value=""; $("inGUtstedt").value=idagIso(); $("inGUtlop").value=""; $("inGNr").value=""; $("inGKomm").value="";
   settType("gavekort"); oppdaterForeldHint();
@@ -3362,8 +3370,8 @@ async function lagreGavekort(){
   for(const bi of skjemaBilder){ if(bi.ny&&bi.bytes){ await bildeLagreLokalt(bi.id,bi.bytes,bi.mini); bi.ny=false; } }
   const bilder=skjemaBilder.map(bi=>({id:bi.id,w:bi.w,h:bi.h}));
   let rec;
-  if(redigerId&&finnBilag("gavekort",redigerId)){ rec=finnBilag("gavekort",redigerId); Object.assign(rec,g,{bilder,endret:new Date().toISOString()}); if(gavekortRest(rec)<=0) rec.brukt=true; }
-  else { rec=Object.assign({id:nyId("g")},g,{bilder,brukt:gavekortRest(g)<=0,opprettet:new Date().toISOString(),av:innlogget||"",eier:eierNaa()}); COMBINED.gavekort.bilag[rec.id]=rec; }
+  if(redigerId&&finnBilag("gavekort",redigerId)){ rec=finnBilag("gavekort",redigerId); Object.assign(rec,g,{bilder,endret:new Date().toISOString(),eier:eierEtterValg($("inGFelles").checked,rec)}); if(gavekortRest(rec)<=0) rec.brukt=true; }
+  else { rec=Object.assign({id:nyId("g")},g,{bilder,brukt:gavekortRest(g)<=0,opprettet:new Date().toISOString(),av:innlogget||"",eier:eierEtterValg($("inGFelles").checked,null)}); COMBINED.gavekort.bilag[rec.id]=rec; }
   merkSti("gavekort",{t:"bilag",id:rec.id}); uskrevetLagre(); persist();
   fyllButikkliste(); skjemaBilder=skjemaBilder.map(bi=>({id:bi.id,w:bi.w,h:bi.h}));
   const varNy=!redigerId;
@@ -3388,8 +3396,8 @@ async function lagreBilag(){
   for(const bi of skjemaBilder){ if(bi.ny&&bi.bytes){ await bildeLagreLokalt(bi.id,bi.bytes,bi.mini); bi.ny=false; } }
   const bilder=skjemaBilder.map(bi=>({id:bi.id,w:bi.w,h:bi.h}));
   let rec;
-  if(redigerId&&finnBilag(KAT,redigerId)){ rec=finnBilag(KAT,redigerId); Object.assign(rec,b,{bilder,endret:new Date().toISOString()}); }
-  else { rec=Object.assign({id:nyId("b")},b,{bilder,opprettet:new Date().toISOString(),av:innlogget||"",eier:eierNaa()}); COMBINED[KAT].bilag[rec.id]=rec; }
+  if(redigerId&&finnBilag(KAT,redigerId)){ rec=finnBilag(KAT,redigerId); Object.assign(rec,b,{bilder,endret:new Date().toISOString(),eier:eierEtterValg($("inFelles").checked,rec)}); }
+  else { rec=Object.assign({id:nyId("b")},b,{bilder,opprettet:new Date().toISOString(),av:innlogget||"",eier:eierEtterValg($("inFelles").checked,null)}); COMBINED[KAT].bilag[rec.id]=rec; }
   merkSti(KAT,{t:"bilag",id:rec.id}); uskrevetLagre(); persist();
   fyllButikkliste();
   let bel=null, samlet=null; if(!redigerId){ feSamler={planter:[]}; bel=belonnLagring(rec,KAT,bilder.length); samlet=feSamler; feSamler=null; }
@@ -3446,7 +3454,7 @@ function tegnGavekortListe(){
     const forste=(g.bilder&&g.bilder[0])?g.bilder[0].id:null;
     h+=`<div class="bilag${g.brukt?" brukt":""}" data-id="${g.id}">${forste?`<img class="mini" data-bilde="${forste}" alt="">`:`<div class="mini tom">Uten bilde</div>`}
       <div class="midt"><div class="butikk">${esc(g.butikk)}</div><div class="besk">${g.type==="tilgodelapp"?"Tilgodelapp":"Gavekort"}${g.kortnummer?" · "+esc(g.kortnummer):""}</div>
-      <div class="under"><span class="dato tall">Utstedt ${norskDato(g.utstedt)}</span>${gavekortLapp(g)}</div></div>
+      <div class="under"><span class="dato tall">Utstedt ${norskDato(g.utstedt)}</span>${gavekortLapp(g)}${erFelles(g)?`<span class="merkelapp felles">Felles</span>`:""}</div></div>
       <div class="belop tall">kr ${kr(gavekortRest(g))}${gavekortRest(g)!==Number(g.palydende||0)?`<div class="dato" style="text-align:right">av ${kr(g.palydende)}</div>`:""}</div></div><div class="rift"></div>`;
   }
   boks.innerHTML=h; fyllMini(boks);
@@ -3471,7 +3479,7 @@ function tegnListe(){
       const msum=l.filter(x=>(x.dato||"").slice(0,7)===md).reduce((a,x)=>a+Number(x.belop||0),0);
       h+=`<div class="maned"><span>${esc(navn)}</span><span class="sum tall">kr ${kr(msum)}</span></div>`; }
     const forste=(b.bilder&&b.bilder[0])?b.bilder[0].id:null;
-    const flere=((b.bilder&&b.bilder.length>1)?`<span class="merkelapp flere">${b.bilder.length} bilder</span>`:"")+(erGyllen(b.id)?`<span class="merkelapp gull">Gullpoten</span>`:"");
+    const flere=((b.bilder&&b.bilder.length>1)?`<span class="merkelapp flere">${b.bilder.length} bilder</span>`:"")+(erGyllen(b.id)?`<span class="merkelapp gull">Gullpoten</span>`:"")+(erFelles(b)?`<span class="merkelapp felles">Felles</span>`:"");
     h+=`<div class="bilag${erGyllen(b.id)?" gyllen":""}" data-id="${b.id}">${forste?`<img class="mini" data-bilde="${forste}" alt="">`:`<div class="mini tom">Uten bilde</div>`}
       <div class="midt"><div class="butikk">${esc(b.butikk)}</div><div class="besk">${esc(b.beskrivelse)}</div>
       <div class="under"><span class="dato tall">${norskDato(b.dato)}</span>${fristLapp(b)}${flere}</div></div>
@@ -3492,6 +3500,7 @@ async function visGavekortDetalj(g){
   if(f.dato) h+=`<div class="rad"><span class="n">${f.beregnet?"Foreldes":"Utløper"}</span><span class="v tall">${norskDato(f.dato)}${f.beregnet?" (beregnet)":""}</span></div>`;
   if(g.kortnummer) h+=`<div class="rad"><span class="n">Kortnummer</span><span class="v tall">${esc(g.kortnummer)}</span></div>`;
   if(g.kommentar) h+=`<div class="rad"><span class="n">Kommentar</span><span class="v">${esc(g.kommentar)}</span></div>`;
+  if(erFelles(g)) h+=`<div class="rad"><span class="n">Felles</span><span class="v">Vises hos dere begge</span></div>`;
   if(g.av) h+=`<div class="rad"><span class="n">Registrert av</span><span class="v">${esc(g.av)}</span></div>`;
   $("dRader").innerHTML=h;
   const gal=$("dGalleri"); gal.innerHTML=(g.bilder||[]).map((bi,i)=>`<img data-full="${bi.id}" alt="Bilde ${i+1} av ${g.bilder.length}">`).join("");
@@ -3511,6 +3520,7 @@ async function visDetalj(id){
   const rt=reklamasjonTekst(b); if(rt) h+=`<div class="rad"><span class="n">Reklamasjon</span><span class="v tall">${esc(rt)}</span></div>`;
   if(b.returfrist) h+=`<div class="rad"><span class="n">Returfrist</span><span class="v tall">${norskDato(b.returfrist)}</span></div>`;
   if(b.kommentar) h+=`<div class="rad"><span class="n">Kommentar</span><span class="v">${esc(b.kommentar)}</span></div>`;
+  if(erFelles(b)) h+=`<div class="rad"><span class="n">Felles</span><span class="v">Vises hos dere begge</span></div>`;
   if(b.av) h+=`<div class="rad"><span class="n">Registrert av</span><span class="v">${esc(b.av)}</span></div>`;
   $("dRader").innerHTML=h;
   const sk=bilagSaker(b); $("dNySak").classList.remove("skjult"); $("dTilProsjekt").classList.remove("skjult");
@@ -3727,11 +3737,11 @@ $("dRediger").addEventListener("click",()=>{
   redigerId=b.id; skjemaBilder=(b.bilder||[]).map(bi=>({id:bi.id,w:bi.w,h:bi.h,ny:false}));
   if(erGavekort()){
     settType(b.type||"gavekort"); $("inGButikk").value=b.butikk; $("inGPalydende").value=String(b.palydende).replace(".",","); $("inGRest").value=String(gavekortRest(b)).replace(".",",");
-    $("inGUtstedt").value=b.utstedt||""; $("inGUtlop").value=b.utlop||""; $("inGNr").value=b.kortnummer||""; $("inGKomm").value=b.kommentar||""; oppdaterForeldHint();
+    $("inGUtstedt").value=b.utstedt||""; $("inGUtlop").value=b.utlop||""; $("inGNr").value=b.kortnummer||""; $("inGKomm").value=b.kommentar||""; $("inGFelles").checked=erFelles(b); oppdaterForeldHint();
     nullstillForslag(); tegnBildestripe(); $("knLagre").textContent="💾 Lagre endringer"; $("knAvbryt").classList.remove("skjult"); lukkDetalj(); byttFane("ny"); return;
   }
   $("inDato").value=b.dato; $("inBelop").value=String(b.belop).replace(".",","); $("inButikk").value=b.butikk; $("inBesk").value=b.beskrivelse;
-  $("inRetur").value=b.returfrist||""; $("inKomm").value=b.kommentar||""; settReklamasjon(b.reklamasjon||"0");
+  $("inRetur").value=b.returfrist||""; $("inKomm").value=b.kommentar||""; $("inFelles").checked=erFelles(b); settReklamasjon(b.reklamasjon||"0");
   nullstillForslag(); tegnBildestripe();
   $("knLagre").textContent="💾 Lagre endringer"; $("knAvbryt").classList.remove("skjult");
   oppdaterFilnavn(); lukkDetalj(); byttFane("ny");
