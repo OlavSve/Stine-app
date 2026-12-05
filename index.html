@@ -56,6 +56,11 @@ button,input,select,textarea{font-family:inherit}
 .felt .foreslag{font-size:11.5px;color:var(--forslag-ink);margin-top:5px;display:none}
 .felt.foreslatt .foreslag{display:block}
 .par{display:flex;gap:11px}
+/* Appens egne forslag under et felt (4.5) */
+.forslagboks{position:absolute;z-index:85;background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(31,43,58,.16);overflow:hidden}
+.forslagboks .forslag-rad{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--linje-lys);padding:11px 13px;font-size:16px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.forslagboks .forslag-rad:last-child{border-bottom:none}
+.forslagboks .forslag-rad:active{background:var(--akt-tint)}
 .par .felt{flex:1}
 .segment{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .segment button{flex:1;background:none;border:none;padding:11px 6px;font-size:14px;color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
@@ -968,8 +973,7 @@ button,input,select,textarea{font-family:inherit}
 
     <div class="felt" id="feltButikk">
       <label for="inButikk">Butikk</label>
-      <input type="text" id="inButikk" autocapitalize="words" placeholder="Rema 1000 Storo" list="butikker">
-      <datalist id="butikker"></datalist>
+      <input type="text" id="inButikk" autocapitalize="words" placeholder="Rema 1000 Storo" autocomplete="off">
       <div class="foreslag">Foreslått fra bildet</div>
     </div>
 
@@ -1018,7 +1022,7 @@ button,input,select,textarea{font-family:inherit}
     </div>
     <div class="felt" id="feltGButikk">
       <label for="inGButikk">Butikk</label>
-      <input type="text" id="inGButikk" autocapitalize="words" list="butikker">
+      <input type="text" id="inGButikk" autocapitalize="words" autocomplete="off">
       <div class="foreslag">Foreslått fra bildet</div>
     </div>
     <div class="par">
@@ -1171,8 +1175,7 @@ button,input,select,textarea{font-family:inherit}
   <div class="sokerad" style="margin:12px 20px 0"><input type="search" id="inSokHjem" placeholder="🔎 Søk" autocomplete="off"></div>
   <div class="ark" id="hjemLister">
     <div class="segment" id="segListe" style="margin-bottom:12px"><button type="button" data-v="felles" class="pa">Felles</button><button type="button" data-v="min">Mine</button></div>
-    <div class="sokerad"><input type="text" id="inVare" placeholder="Melk, 2 l" list="varer" autocapitalize="sentences"><button class="panelknapp" id="knVare" style="width:auto;margin:0;padding:10px 14px">➕ Legg til</button></div>
-    <datalist id="varer"></datalist>
+    <div class="sokerad"><input type="text" id="inVare" placeholder="Melk, 2 l" autocapitalize="sentences" autocomplete="off"><button class="panelknapp" id="knVare" style="width:auto;margin:0;padding:10px 14px">➕ Legg til</button></div>
     <div id="vareListe" style="margin-top:12px"></div>
     <button class="panelknapp andre skjult" id="knFjernHaket" style="margin-top:14px">🧹 Fjern haket</button>
   </div>
@@ -1446,7 +1449,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="fot">
       <button id="knBackup" class="skjult" title="Lagre komplett backup (JSON)">&#128190;</button>
       <button id="knFil" class="skjult" title="Fil">&#128196; Fil</button>
-      <span class="versjon" id="startVersjon">Versjon 4.4</span>
+      <span class="versjon" id="startVersjon">Versjon 4.5</span>
     </div>
     <div id="startBesk"></div>
     <button class="panelknapp andre" id="knInnstSkjul" style="margin-top:16px">✋ Skjul innstillinger</button>
@@ -1493,6 +1496,7 @@ button,input,select,textarea{font-family:inherit}
   </div>
 </div>
 
+<div id="forslagBoks" class="forslagboks skjult"></div>
 <div id="hilsen" class="skjult">
   <div class="h-slor"></div>
   <div class="h-bobler"></div>
@@ -1585,11 +1589,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 </script>
 <script>
 "use strict";
-/* ===================== Kvitteringer, mjau mjau, versjon 4.4 ===================== */
+/* ===================== Kvitteringer, mjau mjau, versjon 4.5 ===================== */
 /* 4.0 (18.10.2026, punkt 288–303): lageret er flyttet fra fila i GitHub til Supabase. Innlogging med fornavn og passord,
    én rad per ting i databasen, bildene i et eget lager, endringer fra den andre telefonen kommer inn av seg selv,
    kvitteringslesing og varsler går gjennom tjenester hos Supabase. Ingen nøkler ligger på telefonene lenger. */
-const APP_VERSJON = "4.4";
+const APP_VERSJON = "4.5";
 const SUPA = { url: window.__supaUrl || "https://fratzganbtqsgtnbrjba.supabase.co", nokkel: window.__supaNokkel || "sb_publishable_kCARMplPBy2o_5w6P_lekA_N35-IH-m", bilder: "bilder", epost: "@mjaumjau.app" };
 const DATA_TYPE = "stine-app-data";
 const NETT_PAUSE = 15000, SJEKK_INTERVALL = 60000, SIDE = 1000;
@@ -3029,12 +3033,35 @@ function tegnLister(){
   $("vareListe").innerHTML=l.length?l.map(v=>`<div class="vare${v.haket?" haket":""}" data-id="${v.id}"><span class="boks">${v.haket?"✓":""}</span><span class="t">${esc(v.tekst)}</span>${v.mengde?`<span class="m">${esc(v.mengde)}</span>`:""}<span class="av">${esc(v.av||"")}</span><button class="slett" data-slett="${v.id}" aria-label="Fjern">✕</button></div>`).join(""):`<div class="tomt"><strong>Tom liste</strong>Skriv en vare over, for eksempel «Melk, 2 l».</div>`;
   $("vareListe").querySelectorAll(".vare").forEach(e=>e.addEventListener("click",ev=>{ const v=finnBilag("hjem",e.dataset.id); if(!v) return; if(ev.target.closest("[data-slett]")){ hjemSlett(v.id); tegnLister(); return; } v.haket=!v.haket; v.haketAv=innlogget||""; hjemLagre(v); tegnLister(); }));
   $("knFjernHaket").classList.toggle("skjult",!l.some(v=>v.haket));
-  const alle=[...new Set(hjemListe("vare").map(v=>v.tekst))]; $("varer").innerHTML=alle.slice(-60).map(t=>`<option value="${esc(t)}">`).join("");
 }
+function vareForslag(){ const sett=new Set(); hjemListe("vare").sort((a,b)=>String(b.opprettet).localeCompare(String(a.opprettet))).forEach(v=>{ if(v.tekst) sett.add(v.tekst); }); return [...sett]; }
 function leggVare(tekstRaa,liste,av){ const raa=tekstRaa.trim(); if(!raa) return null; let tekst=raa, mengde=""; const m=raa.match(/^(.*?),\s*(.+)$/); if(m){ tekst=m[1].trim(); mengde=m[2].trim(); }
   const fins=hjemListe("vare").find(v=>v.liste===liste&&!v.haket&&v.tekst.toLowerCase()===tekst.toLowerCase()); if(fins){ if(mengde&&fins.mengde&&fins.mengde!==mengde) { fins.mengde=fins.mengde+" + "+mengde; hjemLagre(fins); } return fins; }
   const v={id:nyId("v"),t:"vare",liste,tekst,mengde,haket:false,av:av||innlogget||"",opprettet:new Date().toISOString()}; hjemLagre(v); return v; }
-$("knVare").addEventListener("click",()=>{ if(leggVare($("inVare").value,listeNavn())){ $("inVare").value=""; tegnLister(); } });
+$("knVare").addEventListener("click",()=>{ if(leggVare($("inVare").value,listeNavn())){ $("inVare").value=""; forslagSkjul(); tegnLister(); } });
+/* ===================== APPENS EGNE FORSLAG (4.5, 320.2 og 321.2): under feltet, først etter to bokstaver ===================== */
+let forslagFelt=null;
+function forslagSkjul(){ $("forslagBoks").classList.add("skjult"); $("forslagBoks").innerHTML=""; forslagFelt=null; }
+function forslagVis(felt,kilde){
+  const q=felt.value.trim().toLowerCase(); if(q.length<2){ forslagSkjul(); return; }
+  const start=[], inni=[];
+  for(const t of kilde()){ const l=t.toLowerCase(); if(l===q) continue; if(l.startsWith(q)) start.push(t); else if(l.includes(q)) inni.push(t); }
+  const treff=[...start,...inni].slice(0,6);
+  if(!treff.length){ forslagSkjul(); return; }
+  forslagFelt=felt; const boks=$("forslagBoks");
+  boks.innerHTML=treff.map(t=>`<button type="button" class="forslag-rad">${esc(t)}</button>`).join("");
+  const r=felt.getBoundingClientRect();
+  boks.style.left=(r.left+window.scrollX)+"px"; boks.style.top=(r.bottom+window.scrollY+4)+"px"; boks.style.width=r.width+"px";
+  boks.classList.remove("skjult");
+}
+function forslagKobling(felt,kilde){
+  felt.addEventListener("input",()=>forslagVis(felt,kilde));
+  felt.addEventListener("blur",()=>setTimeout(()=>{ if(forslagFelt===felt) forslagSkjul(); },150));
+  felt.addEventListener("keydown",e=>{ if(e.key==="Escape"||e.key==="Enter") forslagSkjul(); });
+}
+$("forslagBoks").addEventListener("pointerdown",e=>e.preventDefault());
+$("forslagBoks").addEventListener("click",e=>{ const b=e.target.closest(".forslag-rad"); if(!b||!forslagFelt) return; const felt=forslagFelt; felt.value=b.textContent; forslagSkjul(); felt.dispatchEvent(new Event("input",{bubbles:true})); forslagSkjul(); felt.focus(); });
+forslagKobling($("inVare"),vareForslag); forslagKobling($("inButikk"),()=>butikkForslag); forslagKobling($("inGButikk"),()=>butikkForslag);
 $("inVare").addEventListener("keydown",e=>{ if(e.key==="Enter") $("knVare").click(); });
 $("knFjernHaket").addEventListener("click",()=>{ hjemListe("vare").filter(v=>v.liste===listeNavn()&&v.haket).forEach(v=>{ delete COMBINED.hjem.bilag[v.id]; merkSti("hjem",{t:"bilag",id:v.id}); }); uskrevetLagre(); persist(); tegnLister(); });
 document.querySelectorAll("#segListe button").forEach(b=>b.addEventListener("click",()=>{ listeValg=b.dataset.v; tegnLister(); }));
@@ -3277,9 +3304,10 @@ function byttFane(f){
   $("katUnder").textContent = f==="liste"?(erGavekort()?`${gavekortListe(false).length} kort`:`${bilagListe(KAT).length} bilag`):"";
   window.scrollTo(0,0);
 }
+let butikkForslag=[];
 function fyllButikkliste(){
   const sett=new Set(); for(const k of ["privat","kattepuser","gavekort"]) bilagListe(k).forEach(b=>b.butikk&&sett.add(b.butikk));
-  $("butikker").innerHTML=[...sett].sort().map(s=>`<option value="${esc(s)}">`).join("");
+  butikkForslag=[...sett].sort();
 }
 
 /* ===================== SKJEMA ===================== */
