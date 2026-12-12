@@ -247,6 +247,15 @@ button,input,select,textarea{font-family:inherit}
 .tolinje .panelknapp{margin-top:0}
 .panelbesk{font-size:12.5px;color:var(--muted);text-align:center;margin-top:11px;min-height:17px}
 .panelbesk.feil{color:var(--feil)}
+/* Handlelapp (4.6) */
+.panel .ledetekst.feil{color:var(--feil)}
+.lapp-varer{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.lapp-varer label{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--linje-lys);font-size:15px;color:var(--ink)}
+.lapp-varer label:last-child{border-bottom:none}
+.lapp-varer label.fins{color:var(--muted)}
+.lapp-varer .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lapp-varer .m{color:var(--muted);font-size:13px;white-space:nowrap}
+.lapp-varer input{width:18px;height:18px;flex:none;margin:0}
 .listerad{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
 .listerad .h{font-weight:600;font-size:14.5px}
 .listerad .u{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -1176,6 +1185,7 @@ button,input,select,textarea{font-family:inherit}
   <div class="ark" id="hjemLister">
     <div class="segment" id="segListe" style="margin-bottom:12px"><button type="button" data-v="felles" class="pa">Felles</button><button type="button" data-v="min">Mine</button></div>
     <div class="sokerad"><input type="text" id="inVare" placeholder="Melk, 2 l" autocapitalize="sentences" autocomplete="off"><button class="panelknapp" id="knVare" style="width:auto;margin:0;padding:10px 14px">➕ Legg til</button></div>
+    <button class="panelknapp andre" id="knLapp" style="margin-top:10px">📷 Les handlelapp</button>
     <div id="vareListe" style="margin-top:12px"></div>
     <button class="panelknapp andre skjult" id="knFjernHaket" style="margin-top:14px">🧹 Fjern haket</button>
   </div>
@@ -1449,7 +1459,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="fot">
       <button id="knBackup" class="skjult" title="Lagre komplett backup (JSON)">&#128190;</button>
       <button id="knFil" class="skjult" title="Fil">&#128196; Fil</button>
-      <span class="versjon" id="startVersjon">Versjon 4.5</span>
+      <span class="versjon" id="startVersjon">Versjon 4.6</span>
     </div>
     <div id="startBesk"></div>
     <button class="panelknapp andre" id="knInnstSkjul" style="margin-top:16px">✋ Skjul innstillinger</button>
@@ -1469,6 +1479,7 @@ button,input,select,textarea{font-family:inherit}
 </div>
 
 <input type="file" id="filKamera" accept="image/*" capture="environment" class="skjult">
+<input type="file" id="filLapp" accept="image/*" class="skjult">
 <input type="file" id="filGalleri" accept="image/*" multiple class="skjult">
 <input type="file" id="filProsjekt" accept="image/*" class="skjult">
 <input type="file" id="filPlante" accept="image/*" class="skjult">
@@ -1496,6 +1507,17 @@ button,input,select,textarea{font-family:inherit}
   </div>
 </div>
 
+<div id="lappOverlegg" class="overlegg skjult">
+  <div class="panel">
+    <div class="grep"></div>
+    <h2>Dette sto på lappen</h2>
+    <p class="ledetekst" id="lappLede">Leser lappen …</p>
+    <div class="lapp-varer skjult" id="lappVarer"></div>
+    <div class="segment skjult" id="segLapp" style="margin-top:12px"><button type="button" data-v="felles" class="pa">Felles</button><button type="button" data-v="min">Mine</button></div>
+    <button class="panelknapp skjult" id="knLappInn">➕ Legg inn</button>
+    <button class="panelknapp andre" id="knLappAvbryt">✋ Avbryt</button>
+  </div>
+</div>
 <div id="forslagBoks" class="forslagboks skjult"></div>
 <div id="hilsen" class="skjult">
   <div class="h-slor"></div>
@@ -1589,11 +1611,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 </script>
 <script>
 "use strict";
-/* ===================== Kvitteringer, mjau mjau, versjon 4.5 ===================== */
+/* ===================== Kvitteringer, mjau mjau, versjon 4.6 ===================== */
 /* 4.0 (18.10.2026, punkt 288–303): lageret er flyttet fra fila i GitHub til Supabase. Innlogging med fornavn og passord,
    én rad per ting i databasen, bildene i et eget lager, endringer fra den andre telefonen kommer inn av seg selv,
    kvitteringslesing og varsler går gjennom tjenester hos Supabase. Ingen nøkler ligger på telefonene lenger. */
-const APP_VERSJON = "4.5";
+const APP_VERSJON = "4.6";
 const SUPA = { url: window.__supaUrl || "https://fratzganbtqsgtnbrjba.supabase.co", nokkel: window.__supaNokkel || "sb_publishable_kCARMplPBy2o_5w6P_lekA_N35-IH-m", bilder: "bilder", epost: "@mjaumjau.app" };
 const DATA_TYPE = "stine-app-data";
 const NETT_PAUSE = 15000, SJEKK_INTERVALL = 60000, SIDE = 1000;
@@ -2128,10 +2150,24 @@ function tolkGavekortSvaret(tekst){
   return { type: o.type === "tilgodelapp" ? "tilgodelapp" : "gavekort", butikk: String(o.butikk || "").trim().slice(0, 80), belop, utstedt, utlop,
            kortnummer: String(o.kortnummer || "").trim().slice(0, 60), sikker: o.sikker !== false };
 }
-async function tolkBilder(b64Liste, gavekort){
+/* 4.6: svaret for en håndskrevet handlelapp: {"varer":[{"vare":"Melk","mengde":"2 l"}, …],"sikker":true} */
+function tolkLappSvaret(tekst){
+  let t = String(tekst || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a === -1 || b === -1) return null;
+  let o; try{ o = JSON.parse(t.slice(a, b + 1)); }catch{ return null; }
+  const sett = new Set(), varer = [];
+  for (const v of Array.isArray(o.varer) ? o.varer : []){
+    const navn = String((v && (v.vare ?? v.tekst ?? v.navn)) || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!navn || sett.has(navn.toLowerCase())) continue;
+    sett.add(navn.toLowerCase());
+    varer.push({ tekst: navn, mengde: String((v && v.mengde) || "").replace(/\s+/g, " ").trim().slice(0, 40) });
+  }
+  return { varer, sikker: o.sikker !== false };
+}
+async function tolkBilder(b64Liste, gavekort, lapp){
   if (!okt) throw new Error("Du er ikke innlogget. Fyll ut selv.");
   let r;
-  try{ r = await supa.functions.invoke("tolk", { body: { bilder: b64Liste.slice(0, MAKS_BILDER), gavekort: !!gavekort } }); }
+  try{ r = await supa.functions.invoke("tolk", { body: { bilder: b64Liste.slice(0, MAKS_BILDER), gavekort: !!gavekort, lapp: !!lapp } }); }
   catch(e){ throw new Error(erNettFeil(e) ? "Ingen nettforbindelse. Fyll ut selv." : "Tolkningen feilet. Fyll ut selv."); }
   if (r.error){
     if (erNettFeil(r.error)) throw new Error("Ingen nettforbindelse. Fyll ut selv.");
@@ -2142,8 +2178,8 @@ async function tolkBilder(b64Liste, gavekort){
   }
   const data = r.data || {};
   if (data.feil) throw new Error(String(data.feil));
-  const ut = gavekort ? tolkGavekortSvaret(data.tekst) : tolkSvaret(data.tekst);
-  if (!ut) throw new Error(gavekort ? "Klarte ikke å lese kortet. Fyll ut selv." : "Klarte ikke å lese kvitteringen. Fyll ut selv.");
+  const ut = lapp ? tolkLappSvaret(data.tekst) : gavekort ? tolkGavekortSvaret(data.tekst) : tolkSvaret(data.tekst);
+  if (!ut) throw new Error(lapp ? "Klarte ikke å lese lappen." : gavekort ? "Klarte ikke å lese kortet. Fyll ut selv." : "Klarte ikke å lese kvitteringen. Fyll ut selv.");
   return ut;
 }
 </script>
@@ -3062,6 +3098,47 @@ function forslagKobling(felt,kilde){
 $("forslagBoks").addEventListener("pointerdown",e=>e.preventDefault());
 $("forslagBoks").addEventListener("click",e=>{ const b=e.target.closest(".forslag-rad"); if(!b||!forslagFelt) return; const felt=forslagFelt; felt.value=b.textContent; forslagSkjul(); felt.dispatchEvent(new Event("input",{bubbles:true})); forslagSkjul(); felt.focus(); });
 forslagKobling($("inVare"),vareForslag); forslagKobling($("inButikk"),()=>butikkForslag); forslagKobling($("inGButikk"),()=>butikkForslag);
+/* ===================== HANDLELAPP (4.6, 323.1 og 324): en håndskrevet lapp leses inn i handlelista, med gjennomsyn og valg av liste ===================== */
+let lappVarer=[], lappListe="felles", lappRunde=0;
+function lappListeNavn(){ return lappListe==="felles"?"felles":eierNaa(); }
+function lappStaarPaa(){ return new Set(hjemListe("vare").filter(v=>v.liste===lappListeNavn()&&!v.haket).map(v=>v.tekst.toLowerCase())); }
+function lappLukk(){ lappRunde++; lappVarer=[]; $("lappOverlegg").classList.add("skjult"); }
+function lappTilstand(tilstand,tekst){
+  $("lappLede").textContent=tekst; $("lappLede").classList.toggle("feil",tilstand==="feil");
+  for(const id of ["lappVarer","segLapp","knLappInn"]) $(id).classList.toggle("skjult",tilstand!=="klar");
+  $("knLappAvbryt").textContent=tilstand==="feil"?"✋ Lukk":"✋ Avbryt";
+  $("lappOverlegg").classList.remove("skjult");
+}
+function lappTegn(){
+  const paa=lappStaarPaa();
+  $("lappVarer").innerHTML=lappVarer.map((v,i)=>{ const fins=paa.has(v.tekst.toLowerCase()); return `<label class="${fins?"fins":""}"><input type="checkbox" data-i="${i}"${fins?" disabled":(v.med?" checked":"")}><span class="t">${esc(v.tekst)}</span><span class="m">${fins?"står på lista":esc(v.mengde||"")}</span></label>`; }).join("");
+  const n=lappVarer.filter(v=>v.med&&!paa.has(v.tekst.toLowerCase())).length;
+  $("knLappInn").textContent=n===1?"➕ Legg inn 1 vare":"➕ Legg inn "+n+" varer"; $("knLappInn").disabled=!n;
+  document.querySelectorAll("#segLapp button").forEach(b=>b.classList.toggle("pa",b.dataset.v===lappListe));
+}
+async function lesLapp(fil){
+  const runde=++lappRunde; lappVarer=[]; lappListe=listeValg==="min"?"min":"felles";
+  lappTilstand("leser","Leser lappen …");
+  try{
+    if(!tolkPaa) throw new Error("Kvitteringslesingen er slått av i innstillingene. Slå den på for å lese lapper.");
+    const bilde=await lesBildeFil(fil); if(runde!==lappRunde) return;
+    const ut=await tolkBilder([bilde.lesbarB64],false,true); if(runde!==lappRunde) return;
+    if(!ut.varer.length){ lappTilstand("feil","Fant ingen varer på lappen. Prøv et nytt bilde med lappen rett forfra."); return; }
+    lappVarer=ut.varer.map(v=>({tekst:v.tekst,mengde:v.mengde,med:true}));
+    lappTilstand("klar",ut.sikker?"Ta bort det som er feillest, og velg liste.":"Bildet var vanskelig å lese. Sjekk varene, og velg liste.");
+    lappTegn();
+  }catch(e){ if(runde!==lappRunde) return; lappTilstand("feil",String(e&&e.message||e).replace(/\s*Fyll ut selv\.$/,"")); }
+}
+$("knLapp").addEventListener("click",()=>$("filLapp").click());
+$("filLapp").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(f) lesLapp(f); });
+$("lappVarer").addEventListener("change",e=>{ const i=Number(e.target.dataset.i); if(lappVarer[i]){ lappVarer[i].med=e.target.checked; lappTegn(); } });
+document.querySelectorAll("#segLapp button").forEach(b=>b.addEventListener("click",()=>{ lappListe=b.dataset.v; lappTegn(); }));
+$("knLappAvbryt").addEventListener("click",lappLukk);
+$("knLappInn").addEventListener("click",()=>{
+  const liste=lappListeNavn(), paa=lappStaarPaa();
+  for(const v of lappVarer){ if(!v.med||paa.has(v.tekst.toLowerCase())) continue; leggVare(v.mengde?v.tekst+", "+v.mengde:v.tekst,liste); }
+  listeValg=lappListe; lappLukk(); tegnLister();
+});
 $("inVare").addEventListener("keydown",e=>{ if(e.key==="Enter") $("knVare").click(); });
 $("knFjernHaket").addEventListener("click",()=>{ hjemListe("vare").filter(v=>v.liste===listeNavn()&&v.haket).forEach(v=>{ delete COMBINED.hjem.bilag[v.id]; merkSti("hjem",{t:"bilag",id:v.id}); }); uskrevetLagre(); persist(); tegnLister(); });
 document.querySelectorAll("#segListe button").forEach(b=>b.addEventListener("click",()=>{ listeValg=b.dataset.v; tegnLister(); }));
